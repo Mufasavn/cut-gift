@@ -1,0 +1,15 @@
+{
+  "main": "server.js",
+  "output": "dist/sea-prep.blob",
+  "disableExperimentalSEAWarning": true,
+  "useCodeCache": false,
+  "assets": {
+    "index.html": "public/index.html",
+    "app.js": "public/app.js",
+    "gifcrop.js": "public/gifcrop.js",
+    "omggif.js": "public/omggif.js",
+    "mp4-muxer.js": "public/mp4-muxer.js",
+    "mp4export.js": "public/mp4export.js",
+    "logo.svg": "public/logo.svg"
+  }
+}

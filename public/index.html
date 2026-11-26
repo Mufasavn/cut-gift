@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut Gift</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+  :root {
+    --bg: #111318; --panel: #1a1d24; --line: #2a2f3a; --text: #e8eaf0; --muted: #9aa1b2;
+    --accent: #4f8cff; --accent2: #3a6fd6; --ok: #2fbf71; --err: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; white-space: nowrap; }
+  #url { flex: 1 1 320px; min-width: 0; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 14px; }
+  #url:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  button { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); cursor: pointer; font-size: 14px; white-space: nowrap; }
+  button:hover { border-color: #3c4352; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { background: var(--accent2); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  main { display: grid; grid-template-columns: 1fr 300px; height: calc(100% - 62px); }
+  #stageWrap { position: relative; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: repeating-conic-gradient(#1b1e25 0 25%, #16181e 0 50%) 0 0 / 20px 20px; }
+  #empty { color: var(--muted); text-align: center; max-width: 420px; }
+  #empty b { color: var(--text); }
+  #stage { position: relative; display: none; user-select: none; touch-action: none; cursor: crosshair; }
+  #stage img { display: block; pointer-events: none; -webkit-user-drag: none; }
+  #box { position: absolute; box-shadow: 0 0 0 99999px rgba(0,0,0,.6); outline: 1px solid #fff; cursor: move; }
+  #box::before, #box::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    border: 0 dashed rgba(255,255,255,.35); }
+  #box::before { border-width: 0 1px; left: 33.33%; right: 33.33%; }
+  #box::after { border-width: 1px 0; top: 33.33%; bottom: 33.33%; }
+  .h { position: absolute; width: 12px; height: 12px; background: #fff; border: 1px solid #000; border-radius: 2px; }
+  .h[data-m=nw] { left: -6px; top: -6px; cursor: nwse-resize; } .h[data-m=se] { right: -6px; bottom: -6px; cursor: nwse-resize; }
+  .h[data-m=ne] { right: -6px; top: -6px; cursor: nesw-resize; } .h[data-m=sw] { left: -6px; bottom: -6px; cursor: nesw-resize; }
+  .h[data-m=n] { left: calc(50% - 6px); top: -6px; cursor: ns-resize; } .h[data-m=s] { left: calc(50% - 6px); bottom: -6px; cursor: ns-resize; }
+  .h[data-m=w] { top: calc(50% - 6px); left: -6px; cursor: ew-resize; } .h[data-m=e] { top: calc(50% - 6px); right: -6px; cursor: ew-resize; }
+  #sizeTag { position: absolute; left: 0; top: -26px; background: rgba(0,0,0,.75); padding: 2px 6px; border-radius: 4px; font-size: 12px; white-space: nowrap; pointer-events: none; }
+  aside { border-left: 1px solid var(--line); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 16px; }
+  .sec h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid2 label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .grid2 input { width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 14px; }
+  .opts label { flex-direction: column; align-items: stretch; gap: 3px; font-size: 12px; }
+  .opts select, .opts input[type=color] { width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 13px; height: 33px; }
+  .ratios { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ratios button { padding: 6px 10px; font-size: 13px; }
+  .ratios button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta b { color: var(--text); font-weight: 600; }
+  #status { font-size: 13px; min-height: 1.4em; }
+  #status.err { color: var(--err); } #status.ok { color: var(--ok); }
+  #result { display: none; }
+  #result img { max-width: 100%; display: block; margin: 8px 0; border-radius: 6px;
+    background: repeating-conic-gradient(#2a2d35 0 25%, #20232a 0 50%) 0 0 / 16px 16px; }
+  #result a { color: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  #drop { position: fixed; inset: 0; background: rgba(79,140,255,.18); border: 3px dashed var(--accent); display: none;
+    align-items: center; justify-content: center; font-size: 20px; z-index: 10; pointer-events: none; }
+  .badge:empty { display: none; }
+  .badge { background: var(--accent); color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
+  button.danger { color: var(--err); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: flex-start; justify-content: center;
+    padding: 40px 16px; z-index: 20; overflow: auto; }
+  .modal[hidden] { display: none; }
+  .modalBox { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 760px; padding: 16px; }
+  .modalHead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .modalHead h2 { font-size: 17px; margin: 0; }
+  .hItem { display: flex; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: var(--panel); }
+  .hThumb { width: 96px; height: 96px; flex: none; border-radius: 6px; overflow: hidden;
+    background: repeating-conic-gradient(#2a2d35 0 25%, #20232a 0 50%) 0 0 / 12px 12px; display: flex; align-items: center; justify-content: center; }
+  .hThumb img, .hThumb video { max-width: 100%; max-height: 100%; display: block; }
+  .hInfo { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .hName { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hLink { color: var(--accent); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .hBtns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .hBtns button { padding: 5px 10px; font-size: 13px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; font-weight: 700; vertical-align: 1px; }
+  .tag.gif { background: #2d4a7a; color: #cfe0ff; } .tag.mp4 { background: #6a3a7a; color: #f3d6ff; }
+  .pager { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .pager button { min-width: 36px; padding: 6px 10px; }
+  .pager button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .pager .dots { color: var(--muted); padding: 6px 2px; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    #stageWrap { min-height: 55vh; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="display:flex;align-items:center;gap:8px"><img src="logo.svg" alt="" width="26" height="26">Cut Gift</h1>
+  <input id="url" placeholder="Dán link GIF vào đây (Ctrl+V) rồi nhấn Enter…" autocomplete="off" spellcheck="false">
+  <button id="load" class="primary">Tải ảnh</button>
+  <button id="openFile">Mở file…</button>
+  <input type="file" id="file" accept="image/gif" hidden>
+  <button id="histBtn">🕘 Lịch sử <span id="histBadge" class="badge"></span></button>
+</header>
+<main>
+  <div id="stageWrap">
+    <div id="empty">
+      <p><b>Dán link GIF</b> (link trực tiếp .gif, hoặc trang Giphy / Tenor) vào ô phía trên,<br>hoặc kéo-thả file .gif vào đây.</p>
+      <p>Kéo trên ảnh để chọn vùng cắt. Ảnh xuất ra giữ nguyên từng điểm ảnh gốc — không nén lại, không vỡ hình.</p>
+    </div>
+    <div id="stage">
+      <img id="img" alt="">
+      <div id="box">
+        <div id="sizeTag"></div>
+        <div class="h" data-m="nw"></div><div class="h" data-m="n"></div><div class="h" data-m="ne"></div>
+        <div class="h" data-m="w"></div><div class="h" data-m="e"></div>
+        <div class="h" data-m="sw"></div><div class="h" data-m="s"></div><div class="h" data-m="se"></div>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="sec">
+      <h3>Ảnh gốc</h3>
+      <div class="meta" id="meta">Chưa có ảnh</div>
+    </div>
+    <div class="sec">
+      <h3>Vùng cắt (pixel gốc)</h3>
+      <div class="grid2">
+        <label>X <input type="number" id="cx" min="0" step="1"></label>
+        <label>Y <input type="number" id="cy" min="0" step="1"></label>
+        <label>W <input type="number" id="cw" min="1" step="1"></label>
+        <label>H <input type="number" id="ch" min="1" step="1"></label>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Tỉ lệ</h3>
+      <div class="ratios" id="ratios">
+        <button data-r="0" class="on">Tự do</button>
+        <button data-r="1">1:1</button>
+        <button data-r="1.3333333">4:3</button>
+        <button data-r="0.75">3:4</button>
+        <button data-r="1.7777778">16:9</button>
+        <button data-r="0.5625">9:16</button>
+        <button data-r="orig">Gốc</button>
+      </div>
+    </div>
+    <div class="sec row">
+      <button id="all">Chọn toàn bộ</button>
+      <button id="center">Căn giữa</button>
+    </div>
+    <div class="sec">
+      <h3>Nhớ vùng cắt</h3>
+      <label class="meta" style="display:flex;gap:8px;align-items:center;margin-bottom:8px;cursor:pointer">
+        <input type="checkbox" id="autoApply" checked> Tự áp dụng vùng cắt trước khi mở ảnh mới
+      </label>
+      <div class="row">
+        <button id="usePrev">Dùng vùng cắt trước</button>
+        <button id="resetMem">Đặt lại</button>
+      </div>
+      <div class="meta" id="memInfo" style="margin-top:6px"></div>
+    </div>
+    <div class="sec">
+      <button id="cut" class="primary" style="width:100%;padding:12px" disabled>✂️ Cắt & Tải về</button>
+      <div id="status"></div>
+    </div>
+    <div class="sec">
+      <h3>Xuất MP4 cho Facebook</h3>
+      <div class="grid2 opts">
+        <label>Cỡ <select id="mScale">
+          <option value="auto">Tự động (~1080px)</option>
+          <option value="1">×1 (giữ nguyên)</option>
+          <option value="2">×2</option><option value="3">×3</option><option value="4">×4</option>
+        </select></label>
+        <label>Phóng <select id="mSmooth">
+          <option value="0">Sắc nét</option>
+          <option value="1">Mượt</option>
+        </select></label>
+        <label>Độ dài <select id="mLen">
+          <option value="0">1 vòng</option>
+          <option value="3">≥ 3 giây</option>
+          <option value="6">≥ 6 giây</option>
+          <option value="10">≥ 10 giây</option>
+        </select></label>
+        <label>Nền <input type="color" id="mBg" value="#ffffff"></label>
+      </div>
+      <div class="meta" id="mInfo" style="margin:6px 0"></div>
+      <button id="mp4" style="width:100%;padding:11px" disabled>🎬 Xuất MP4</button>
+      <div id="mStatus" class="meta" style="margin-top:6px"></div>
+    </div>
+    <div class="sec" id="mResult" style="display:none">
+      <h3>Video MP4</h3>
+      <video id="mVideo" controls loop muted autoplay playsinline style="max-width:100%;border-radius:6px;display:block;margin:8px 0"></video>
+      <div class="meta" id="mMeta"></div>
+      <p><a id="mLink" href="#" style="color:var(--accent)">Tải lại MP4</a></p>
+    </div>
+    <div class="sec" id="result">
+      <h3>Kết quả</h3>
+      <img id="resImg" alt="Ảnh đã cắt">
+      <div class="meta" id="resMeta"></div>
+      <p><a id="resLink" href="#">Tải lại file</a></p>
+    </div>
+    <div class="meta">Mẹo: phím mũi tên để dịch vùng cắt 1px (giữ Shift: 10px).</div>
+  </aside>
+</main>
+<div id="drop">Thả file GIF vào đây</div>
+<div id="histModal" class="modal" hidden>
+  <div class="modalBox" role="dialog" aria-label="Lịch sử">
+    <div class="modalHead">
+      <h2>🕘 Lịch sử tải về</h2>
+      <span id="histCount" class="meta"></span>
+      <span style="flex:1"></span>
+      <button id="histClear" class="danger">Xoá tất cả</button>
+      <button id="histClose" aria-label="Đóng">✕</button>
+    </div>
+    <div id="histList"></div>
+    <div id="histPager" class="pager"></div>
+  </div>
+</div>
+<script src="omggif.js"></script>
+<script src="gifcrop.js"></script>
+<script src="mp4-muxer.js"></script>
+<script src="mp4export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
