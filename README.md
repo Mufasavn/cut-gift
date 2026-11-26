@@ -51,3 +51,7 @@ File ra ở `dist\CutGift.exe` (Node single executable, đã gắn icon).
 
 - [omggif](https://github.com/deanm/omggif) — MIT, © Dean McNamee
 - [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) — MIT, © Vanilagy
+
+## Giấy phép
+
+[MIT](LICENSE) © 2026 Mufasavn

@@ -2,6 +2,7 @@
   "name": "cut-gift",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Local tool to crop animated GIFs losslessly and export high-quality MP4.",
   "scripts": {
     "start": "node server.js",
